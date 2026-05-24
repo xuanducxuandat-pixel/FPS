@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>X-MOUSE OVERCLOCKER & FPS BOOSTER ENGINE</title>
+    <style>
+        :root {
+            --bg-color: #0a0c10;
+            --panel-color: #121620;
+            --accent-color: #00ff66;
+            --accent-glow: rgba(0, 255, 102, 0.3);
+            --danger-color: #ff3366;
+            --text-main: #f0f3f8;
+            --text-muted: #6c7a9c;
+            --border-color: #1f293d;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Courier New', Courier, monospace; }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 30px 10px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .wrapper {
+            width: 100%;
+            max-width: 1100px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 768px) {
+            .wrapper { grid-template-columns: 2fr 1fr; }
+            .header-panel { grid-column: span 2; }
+        }
+
+        /* Khối giao diện Panel chung */
+        .panel {
+            background: var(--panel-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            position: relative;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+
+        .panel::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 3px; background: var(--border-color); border-radius: 8px 8px 0 0;
+        }
+
+        .panel.active::before { background: var(--accent-color); box-shadow: 0 0 10px var(--accent-color); }
+
+        /* Tiêu đề chính */
+        .header-panel { text-align: center; padding: 30px; }
+        .header-panel h1 { font-size: 2rem; color: #fff; letter-spacing: 2px; text-shadow: 0 0 10px rgba(255,255,255,0.1); }
+        .header-panel h1 span { color: var(--accent-color); text-shadow: 0 0 15px var(--accent-glow); }
+        .status-bar { margin-top: 15px; display: inline-flex; align-items: center; gap: 10px; font-weight: bold; font-size: 14px; background: rgba(0,0,0,0.3); padding: 6px 15px; border-radius: 20px; border: 1px solid var(--border-color); }
+        .status-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--danger-color); box-shadow: 0 0 8px var(--danger-color); }
+        .status-dot.online { background: var(--accent-color); box-shadow: 0 0 8px var(--accent-color); }
+
+        /* Khu vực hiển thị Monitor */
+        .monitor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .monitor-card { background: rgba(0,0,0,0.2); border: 1px solid var(--border-color); border-radius: 6px; padding: 15px; text-align: center; }
+        .monitor-card label { font-size: 12px; color: var(--text-muted); display: block; text-transform: uppercase; margin-bottom: 5px; }
+        .monitor-card .value { font-size: 2.2rem; font-weight: bold; color: #fff; }
+        .monitor-card .value span { font-size: 16px; color: var(--text-muted); font-weight: normal; }
+
+        /* Vùng tương tác quét chuột */
+        .test-zone {
+            height: 250px; background: rgba(0,0,0,0.4); border: 2px dashed var(--border-color); border-radius: 8px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+            cursor: crosshair; transition: all 0.3s ease; position: relative; overflow: hidden;
+        }
+        .test-zone:hover { border-color: var(--accent-color); background: rgba(0,255,102,0.02); }
+        .test-zone h3 { font-size: 16px; color: var(--text-main); margin-bottom: 5px; z-index: 2; pointer-events: none;}
+        .test-zone p { font-size: 12px; color: var(--text-muted); z-index: 2; pointer-events: none; }
+
+        /* Bảng điều khiển nút bấm */
+        .control-row { margin-top: 15px; }
+        .control-row label { display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 8px; }
+        .custom-select { width: 100%; padding: 12px; background: #181d28; color: #fff; border: 1px solid var(--border-color); border-radius: 6px; outline: none; font-size: 15px; cursor: pointer; }
+        .custom-select:focus { border-color: var(--accent-color); }
+        .btn-action { display: block; width: 100%; padding: 14px; background: var(--accent-color); color: #000; font-weight: bold; font-size: 15px; border: none; border-radius: 6px; cursor: pointer; margin-top: 15px; transition: all 0.2s; text-transform: uppercase; letter-spacing: 1px; }
+        .btn-action:hover:not(:disabled) { background: #00cc52; box-shadow: 0 0 15px var(--accent-glow); transform: translateY(-1px); }
+        .btn-action:disabled { background: var(--border-color); color: var(--text-muted); cursor: not-allowed; }
+
+        /* Banner đặt Quảng cáo */
+        .ads-box { background: rgba(255,255,255,0.02); border: 1px dashed var(--border-color); padding: 15px; text-align: center; border-radius: 6px; display: flex; align-items: center; justify-content: center; min-height: 100px; color: var(--text-muted); font-size: 12px; }
+    </style>
+</head>
+<body>
+
+<div class="wrapper">
+    <div class="panel header-panel" id="mainPanel">
+        <h1>X-MOUSE <span>OVERCLOCKER</span> ENGINE</h1>
+        <div class="status-bar">
+            <div class="status-dot" id="statusDot"></div>
+            <span id="statusText">BATAGENT: DISCONNECTED</span>
+        </div>
+    </div>
+
+    <div class="panel active">
+        <div class="monitor-grid">
+            <div class="monitor-card">
+                <label>Mouse Polling Rate</label>
+                <div class="value" id="hzOutput">0<span>Hz</span></div>
+            </div>
+            <div class="monitor-card">
+                <label>Browser Engine FPS</label>
+                <div class="value" id="fpsOutput">0<span>FPS</span></div>
+            </div>
+        </div>
+
+        <div class="test-zone" id="captureArea">
+            <h3>SWIPE MOUSE HERE</h3>
+            <p>Di chuyển chuột liên tục vào vùng này để đo đạc</p>
+        </div>
+
+        <div class="ads-box" style="margin-top: 15px;">
+            [KHU VỰC ĐẶT BANNER QUẢNG CÁO 1 - HILLTOPADS]
+        </div>
+    </div>
+
+    <div class="panel" style="display: flex; flex-direction: column; gap: 20px;">
+        <div>
+            <h3 style="color:#fff; margin-bottom:15px; font-size:16px;">DRIVERS CONTROL</h3>
+            <div class="control-row">
+                <label>Hardware Polling Profile</label>
+                <select class="custom-select" id="hzConfig" disabled>
+                    <option value="125">125Hz (Normal Office - 8ms)</option>
+                    <option value="500">500Hz (Gaming Pro - 2ms)</option>
+                    <option value="1000">1000Hz (Extreme Ultimate - 1ms)</option>
+                </select>
+            </div>
+            <button class="btn-action" id="applyConfigBtn" disabled>Apply Hardware Tweak</button>
+        </div>
+
+        <div style="border-top: 1px solid var(--border-color); padding-top: 15px;">
+            <h3 style="color:#fff; margin-bottom:10px; font-size:15px;">DOWNLOAD AGENT</h3>
+            <p style="font-size:12px; color:var(--text-muted); line-height:1.5; margin-bottom:12px;">Tải xuống tệp thực thi phân tầng hệ thống cấp cao để cho phép web ép xung trực tiếp cổng USB Bus.</p>
+            
+            <a href="LINK_SMARTLINK_HILLTOPADS_CỦA_BẠN" target="_blank" style="text-decoration:none;">
+                <button class="btn-action" style="background:transparent; border:1px solid var(--accent-color); color:var(--accent-color); margin:0;">DOWNLOAD .BAT ENGINE</button>
+            </a>
+        </div>
+
+        <div class="ads-box" style="flex-grow: 1;">
+            [BANNER QUẢNG CÁO VIA HILLTOPADS]
+        </div>
+    </div>
+</div>
+
+<script>
+    // 1. ENGINE ĐO FPS CHUẨN TRÌNH DUYỆT
+    let fpsCount = 0;
+    let lastFpsUpdateTime = performance.now();
+    const fpsOutput = document.getElementById('fpsOutput');
+
+    function calculateFps() {
+        fpsCount++;
+        const now = performance.now();
+        if (now - lastFpsUpdateTime >= 1000) {
+            fpsOutput.innerHTML = fpsCount + "<span>FPS</span>";
+            fpsCount = 0;
+            lastFpsUpdateTime = now;
+        }
+        requestAnimationFrame(calculateFps);
+    }
+    requestAnimationFrame(calculateFps);
+
+    // 2. ENGINE ĐO POLLING RATE CHUỘT ULTRA-ACCURATE
+    const captureArea = document.getElementById('captureArea');
+    const hzOutput = document.getElementById('hzOutput');
+    let lastMouseMoveTime = 0;
+    let trackingSamples = [];
+
+    captureArea.addEventListener('mousemove', (e) => {
+        const currentTime = performance.now();
+        if (lastMouseMoveTime > 0) {
+            const timeDiff = currentTime - lastMouseMoveTime;
+            if (timeDiff > 0) {
+                const currentHz = Math.round(1000 / timeDiff);
+                trackingSamples.push(currentHz);
+                
+                if (trackingSamples.length > 25) {
+                    trackingSamples.shift();
+                }
+                
+                // Lấy trung bình cộng để tránh xung nhịp ảo khi chuột đứng yên cục bộ
+                const averageHz = Math.round(trackingSamples.reduce((a, b) => a + b) / trackingSamples.length);
+                if (averageHz <= 2000) {
+                    hzOutput.innerHTML = averageHz + "<span>Hz</span>";
+                }
+            }
+        }
+        lastMouseMoveTime = currentTime;
+    });
+
+    captureArea.addEventListener('mouseleave', () => {
+        trackingSamples = [];
+        hzOutput.innerHTML = "0<span>Hz</span>";
+        lastMouseMoveTime = 0;
+    });
+
+    // 3. ĐIỀU KHIỂN ĐỒNG BỘ WEBSOCKET LOCALHOST
+    const statusDot = document.getElementById('statusDot');
+    const statusText = document.getElementById('statusText');
+    const mainPanel = document.getElementById('mainPanel');
+    const hzConfig = document.getElementById('hzConfig');
+    const applyConfigBtn = document.getElementById('applyConfigBtn');
+
+    // Chạy ngầm cổng kết nối WebSocket nội bộ (lắng nghe Node/Python từ file .bat kích hoạt)
+    function startLocalBridge() {
+        // Sử dụng một cổng port ngẫu nhiên an toàn, ví dụ: 7777
+        const ws = new WebSocket('ws://127.0.0.1:7777');
+
+        ws.onopen = () => {
+            statusDot.className = "status-dot online";
+            statusText.innerText = "BATAGENT: CONNECTED (LOCAL REGIME)";
+            mainPanel.classList.add('active');
+            hzConfig.disabled = false;
+            applyConfigBtn.disabled = false;
+        };
+
+        ws.onclose = () => {
+            statusDot.className = "status-dot";
+            statusText.innerText = "BATAGENT: DISCONNECTED";
+            mainPanel.classList.remove('active');
+            hzConfig.disabled = true;
+            applyConfigBtn.disabled = true;
+            // Thử kết nối lại sau mỗi 4 giây nếu mất kết nối
+            setTimeout(startLocalBridge, 4000);
+        };
+
+        applyConfigBtn.onclick = () => {
+            const packet = {
+                command: "OVERCLOCK_MOUSE",
+                target_hz: parseInt(hzConfig.value)
+            };
+            ws.send(JSON.stringify(packet));
+            alert("Lệnh tối ưu nâng cao đã được gửi xuống driver thông qua BatAgent!");
+        };
+    }
+
+    // Khởi chạy quét kết nối cổng local
+    startLocalBridge();
+</script>
+</body>
+</html>
